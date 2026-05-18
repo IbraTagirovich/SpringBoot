@@ -1,0 +1,8 @@
+com\example\crud\service\UserServiceImpl.class
+com\example\crud\dao\UserDaoImpl.class
+com\example\crud\service\UserService.class
+com\example\crud\CrudApplication.class
+com\example\crud\controller\UserController.class
+com\example\crud\config\WebConfig.class
+com\example\crud\model\User.class
+com\example\crud\dao\UserDao.class
