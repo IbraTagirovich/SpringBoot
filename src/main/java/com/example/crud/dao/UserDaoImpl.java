@@ -1,6 +1,8 @@
 package com.example.crud.dao;
+
 import com.example.crud.model.User;
 import org.springframework.stereotype.Repository;
+
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.TypedQuery;
@@ -14,13 +16,19 @@ public class UserDaoImpl implements UserDao {
 
     @Override
     public List<User> findAll() {
-        TypedQuery<User> query = entityManager.createQuery("FROM User", User.class);
-        return query.getResultList();
+        return entityManager.createQuery("SELECT u FROM User u", User.class).getResultList();
     }
 
     @Override
     public User findById(Long id) {
         return entityManager.find(User.class, id);
+    }
+
+    @Override
+    public User findByEmail(String email) {
+        TypedQuery<User> query = entityManager.createQuery("SELECT u FROM User u WHERE u.email = :email", User.class);
+        query.setParameter("email", email);
+        return query.getResultList().stream().findFirst().orElse(null);
     }
 
     @Override
@@ -35,7 +43,7 @@ public class UserDaoImpl implements UserDao {
 
     @Override
     public void delete(Long id) {
-        User user = entityManager.find(User.class, id);
+        User user = findById(id);
         if (user != null) {
             entityManager.remove(user);
         }

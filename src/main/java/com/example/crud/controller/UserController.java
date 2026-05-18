@@ -2,57 +2,55 @@ package com.example.crud.controller;
 
 import com.example.crud.model.User;
 import com.example.crud.service.UserService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 
 @Controller
-@RequestMapping("/users")
+@RequestMapping("/user")
 public class UserController {
 
     private final UserService userService;
 
+    @Autowired
     public UserController(UserService userService) {
         this.userService = userService;
     }
 
-    @GetMapping
-    public String listUsers(Model model) {
-        model.addAttribute("users", userService.getAllUsers());
-        return "user-list";
+    private User getCurrentUser() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return userService.getUserByEmail(auth.getName());
     }
 
-    @GetMapping("/new")
-    public String showAddForm(Model model) {
-        model.addAttribute("user", new User());
-        return "user-form";
-    }
-
-    @PostMapping
-    public String addUser(@ModelAttribute User user) {
-        userService.addUser(user);
-        return "redirect:/users";
-    }
-
-    @GetMapping("/edit/{id}")
-    public String showEditForm(@PathVariable Long id, Model model) {
-        User user = userService.getUserById(id);
-        if (user == null) {
-            return "redirect:/users";
-        }
+    @GetMapping("/profile")
+    public String showProfile(Model model) {
+        User user = getCurrentUser();
         model.addAttribute("user", user);
-        return "user-form";
+        return "user/profile";
+    }
+
+    @GetMapping("/edit")
+    public String showEditForm(Model model) {
+        User user = getCurrentUser();
+        model.addAttribute("user", user);
+        return "user/edit-profile";
     }
 
     @PostMapping("/update")
-    public String updateUser(@ModelAttribute User user) {
-        userService.updateUser(user);
-        return "redirect:/users";
-    }
-
-    @GetMapping("/delete/{id}")
-    public String deleteUser(@PathVariable Long id) {
-        userService.deleteUser(id);
-        return "redirect:/users";
+    public String updateProfile(@ModelAttribute User user) {
+        User current = getCurrentUser();
+        current.setName(user.getName());
+        current.setEmail(user.getEmail());
+        if (user.getPassword() != null && !user.getPassword().isEmpty()) {
+            current.setPassword(user.getPassword());
+        }
+        userService.updateUser(current, current.getRoles());
+        return "redirect:/user/profile";
     }
 }
