@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Мой профиль</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 30px 50px rgba(0,0,0,0.3);
+            padding: 40px 30px;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            transition: 0.3s;
+        }
+        h1 {
+            font-size: 28px;
+            color: #2d3748;
+            margin-bottom: 20px;
+        }
+        .info {
+            text-align: left;
+            background: #f7fafc;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+        .info p {
+            margin: 12px 0;
+            font-size: 16px;
+        }
+        .info strong {
+            color: #4a5568;
+            width: 80px;
+            display: inline-block;
+        }
+        .btn {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            padding: 12px 25px;
+            border-radius: 40px;
+            font-weight: 600;
+            margin: 8px 10px;
+            transition: 0.2s;
+            box-shadow: 0 5px 12px rgba(102,126,234,0.3);
+        }
+        .btn:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+        .logout-btn {
+            background: #e53e3e;
+            box-shadow: 0 5px 12px rgba(229,62,62,0.3);
+        }
+        .logout-btn:hover {
+            background: #c53030;
+        }
+        .role-badge {
+            background: #e2e8f0;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 13px;
+            color: #2d3748;
+            margin-right: 6px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>👋 Здравствуйте, <span th:text="${user.name}"></span>!</h1>
+    <div class="info">
+        <p><strong>📧 Email:</strong> <span th:text="${user.email}"></span></p>
+        <p><strong>🎭 Роли:</strong>
+            <span th:each="role : ${user.roles}">
+                <span class="role-badge" th:text="${role.name}"></span>
+            </span>
+        </p>
+    </div>
+    <a th:href="@{/user/edit}" class="btn">✏️ Редактировать профиль</a>
+    <a th:href="@{/logout}" class="btn logout-btn">🚪 Выйти</a>
+</div>
+</body>
+</html>
